@@ -1,0 +1,33 @@
+/* Small custom styles on top of Bootstrap */
+:root {
+    --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+body, button, input, select, textarea {
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+body { background-color: #f6f7f9; }
+main h2 { margin-bottom: 1rem; }
+.card-number { font-size: 2rem; font-weight: 600; }
+.card .progress { height: 10px; margin-top: .5rem; }
+.table th { white-space: nowrap; }
+
+/* Home boxes */
+.tile {
+    display: block;
+    height: 100%;
+    padding: 1.25rem;
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: .5rem;
+    color: inherit;
+    text-decoration: none;
+    transition: box-shadow .15s, transform .15s, border-color .15s;
+}
+.tile:hover {
+    border-color: #0d6efd;
+    box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .08);
+    transform: translateY(-2px);
+    color: inherit;
+}
+.tile-title { font-weight: 600; font-size: 1.1rem; }
+.tile-text { color: #6c757d; font-size: .85rem; margin-top: .25rem; }

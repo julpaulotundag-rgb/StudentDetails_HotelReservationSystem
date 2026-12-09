@@ -1,0 +1,50 @@
+@model IEnumerable<Guest>
+@{
+    ViewData["Title"] = "Guests";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Guests</h2>
+    <a class="btn btn-primary" asp-action="Create">Add Guest</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-6 col-md-4">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by first or last name" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+    </div>
+</form>
+
+@if (Model.Any())
+{
+    <table class="table table-bordered table-hover bg-white">
+        <thead class="table-light">
+            <tr><th>Name</th><th>Contact Number</th><th>Email</th><th>Address</th><th style="width:210px">Actions</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var g in Model)
+        {
+            <tr>
+                <td>@g.FullName</td>
+                <td>@g.ContactNumber</td>
+                <td>@g.Email</td>
+                <td>@g.Address</td>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@g.GuestId">Details</a>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@g.GuestId">Edit</a>
+                        @if (User.IsInRole("Administrator"))
+                        {
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@g.GuestId">Delete</a>
+                        }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+else
+{
+    <partial name="_EmptyState" model="@("No guests found.")" />
+}

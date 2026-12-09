@@ -1,0 +1,34 @@
+@model IEnumerable<Reservation>
+@{
+    ViewData["Title"] = "Billing";
+}
+<h2>Billing and Payments</h2>
+@if (Model.Any())
+{
+    <table class="table table-bordered table-hover bg-white">
+        <thead class="table-light">
+            <tr><th>#</th><th>Guest</th><th>Room</th><th>Stay</th><th>Total</th><th>Paid</th><th>Balance</th><th>Payment</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            decimal paid = r.Payments.Sum(p => p.Amount);
+            <tr>
+                <td>@r.ReservationId</td>
+                <td>@r.Guest?.FullName</td>
+                <td>@r.Room?.RoomNumber</td>
+                <td>@r.CheckInDate.ToString("MMM dd") - @r.CheckOutDate.ToString("MMM dd, yyyy")</td>
+                <td>PHP @r.TotalCost.ToString("N2")</td>
+                <td>PHP @paid.ToString("N2")</td>
+                <td>PHP @((r.TotalCost - paid).ToString("N2"))</td>
+                <td><partial name="_StatusBadge" model="r.PaymentStatus" /></td>
+                <td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@r.ReservationId">Open</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+else
+{
+    <partial name="_EmptyState" model="@("No reservations to bill yet.")" />
+}

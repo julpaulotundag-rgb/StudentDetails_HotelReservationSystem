@@ -1,0 +1,45 @@
+@model Guest
+@{
+    ViewData["Title"] = "Guest Details";
+}
+<h2>Guest Details</h2>
+<div class="card mb-4" style="max-width:720px"><div class="card-body">
+    <dl class="row mb-0">
+        <dt class="col-sm-4">Name</dt><dd class="col-sm-8">@Model.FullName</dd>
+        <dt class="col-sm-4">Contact Number</dt><dd class="col-sm-8">@Model.ContactNumber</dd>
+        <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@Model.Email</dd>
+        <dt class="col-sm-4">Address</dt><dd class="col-sm-8">@Model.Address</dd>
+    </dl>
+</div></div>
+
+<div class="mb-3">
+    <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.GuestId">Edit</a>
+    <a class="btn btn-primary" asp-controller="Reservations" asp-action="Create" asp-route-guestId="@Model.GuestId">New Reservation</a>
+    <a class="btn btn-link" asp-action="Index">Back to list</a>
+</div>
+
+<h3 class="h5">Reservation history</h3>
+@if (Model.Reservations.Any())
+{
+    <table class="table table-bordered bg-white">
+        <thead class="table-light"><tr><th>#</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Status</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.Reservations.OrderByDescending(x => x.CheckInDate))
+        {
+            <tr>
+                <td>@r.ReservationId</td>
+                <td>@r.Room?.RoomNumber</td>
+                <td>@r.CheckInDate.ToString("MMM dd, yyyy")</td>
+                <td>@r.CheckOutDate.ToString("MMM dd, yyyy")</td>
+                <td><partial name="_StatusBadge" model="r.Status" /></td>
+                <td>PHP @r.TotalCost.ToString("N2")</td>
+                <td><a asp-controller="Reservations" asp-action="Details" asp-route-id="@r.ReservationId">Open</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+else
+{
+    <partial name="_EmptyState" model="@("This guest has no reservations yet.")" />
+}

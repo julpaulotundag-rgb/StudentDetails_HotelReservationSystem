@@ -1,0 +1,31 @@
+@model Reservation
+@{
+    ViewData["Title"] = "Reservation Details";
+}
+<h2>Reservation Details</h2>
+<partial name="_ReservationSummary" model="Model" />
+
+<div class="mt-3 d-flex flex-wrap gap-2">
+    @if (Model.Status == ReservationStatuses.Confirmed)
+    {
+        <form asp-action="CheckIn" asp-route-id="@Model.ReservationId" method="post">
+            <button type="submit" class="btn btn-success">Check-in</button>
+        </form>
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.ReservationId">Edit</a>
+        <a class="btn btn-outline-danger" asp-action="Cancel" asp-route-id="@Model.ReservationId">Cancel Reservation</a>
+    }
+    @if (Model.Status == ReservationStatuses.CheckedIn)
+    {
+        <a class="btn btn-warning" asp-action="CheckOut" asp-route-id="@Model.ReservationId">Check-out</a>
+    }
+    @if (Model.Status != ReservationStatuses.Cancelled)
+    {
+        <a class="btn btn-outline-primary" asp-controller="Billing" asp-action="Details" asp-route-id="@Model.ReservationId">Billing and Payments</a>
+    }
+    <a class="btn btn-link" asp-action="Index">Back to list</a>
+</div>
+
+@if (Model.CreatedBy != null)
+{
+    <p class="text-muted small mt-3">Created by @Model.CreatedBy.FullName on @Model.CreatedAt.ToString("MMM dd, yyyy h:mm tt")</p>
+}

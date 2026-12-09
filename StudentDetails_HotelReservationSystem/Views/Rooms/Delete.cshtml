@@ -1,0 +1,26 @@
+@model Room
+@{
+    ViewData["Title"] = "Delete Room";
+    bool hasReservations = ViewBag.HasReservations == true;
+}
+<h2>Delete Room</h2>
+@if (hasReservations)
+{
+    <div class="alert alert-warning">This room is used in reservations and cannot be deleted.</div>
+}
+else
+{
+    <div class="alert alert-danger">Are you sure you want to delete this room?</div>
+}
+<dl class="row" style="max-width:600px">
+    <dt class="col-sm-4">Room Number</dt><dd class="col-sm-8">@Model.RoomNumber</dd>
+    <dt class="col-sm-4">Type</dt><dd class="col-sm-8">@Model.RoomType?.Name</dd>
+    <dt class="col-sm-4">Status</dt><dd class="col-sm-8">@Model.Status</dd>
+</dl>
+<form asp-action="Delete" asp-route-id="@Model.RoomId" method="post">
+    @if (!hasReservations)
+    {
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+    }
+    <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+</form>

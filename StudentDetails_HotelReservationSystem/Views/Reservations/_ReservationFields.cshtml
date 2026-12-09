@@ -1,0 +1,66 @@
+@* Fields shared by New Reservation and Edit Reservation (Partial View).
+   The "Check Availability" button uses AJAX (wwwroot/js/reservation-form.js). *@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model ReservationFormViewModel
+@{
+    var rooms = (List<Room>)ViewBag.Rooms;
+}
+<div id="reservationFields" data-url="@Url.Action("AvailableRooms", "Reservations")" data-ignore="@Model.ReservationId">
+    <div class="mb-3">
+        <label asp-for="GuestId" class="form-label"></label>
+        <select asp-for="GuestId" class="form-select" asp-items="@((SelectList)ViewBag.Guests)">
+            <option value="0">-- Select a guest --</option>
+        </select>
+        <span asp-validation-for="GuestId" class="text-danger"></span>
+        <div class="form-text"><a asp-controller="Guests" asp-action="Create">Add a new guest</a> first if the guest is not in the list.</div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="CheckInDate" class="form-label"></label>
+            <input asp-for="CheckInDate" class="form-control" />
+            <span asp-validation-for="CheckInDate" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="CheckOutDate" class="form-label"></label>
+            <input asp-for="CheckOutDate" class="form-control" />
+            <span asp-validation-for="CheckOutDate" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="NumberOfGuests" class="form-label"></label>
+            <input asp-for="NumberOfGuests" class="form-control" />
+            <span asp-validation-for="NumberOfGuests" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Budget" class="form-label"></label>
+            <input asp-for="Budget" class="form-control" placeholder="Used only for the suggestion" />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <button type="button" id="btnCheckAvailability" class="btn btn-outline-primary">Check Availability</button>
+        <span id="availabilityMessage" class="ms-2 text-muted"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="RoomId" class="form-label"></label>
+        <select asp-for="RoomId" class="form-select">
+            <option value="0">-- Select a room --</option>
+            @foreach (var r in rooms)
+            {
+                <option value="@r.RoomId">@r.RoomNumber - @r.RoomType?.Name (up to @r.RoomType?.Capacity guests) - PHP @(r.RoomType?.RatePerNight.ToString("N2")) per night</option>
+            }
+        </select>
+        <span asp-validation-for="RoomId" class="text-danger"></span>
+        <div class="form-text">Click "Check Availability" to show only the rooms that are free for the selected dates.</div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SpecialRequests" class="form-label"></label>
+        <textarea asp-for="SpecialRequests" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="SpecialRequests" class="text-danger"></span>
+    </div>
+</div>

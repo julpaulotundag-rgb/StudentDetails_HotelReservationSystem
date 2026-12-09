@@ -1,0 +1,19 @@
+@* A colored badge for any status text (reservation, room, or payment status) *@
+@model string
+@{
+    var css = Model switch
+    {
+        "Confirmed" => "bg-primary",
+        "Checked-in" => "bg-success",
+        "Checked-out" => "bg-secondary",
+        "Cancelled" => "bg-danger",
+        "Available" => "bg-success",
+        "Occupied" => "bg-warning text-dark",
+        "Maintenance" => "bg-dark",
+        "Unpaid" => "bg-danger",
+        "Partial" => "bg-warning text-dark",
+        "Paid" => "bg-success",
+        _ => "bg-secondary"
+    };
+}
+<span class="badge @css">@Model</span>

@@ -1,0 +1,41 @@
+@model IEnumerable<Room>
+@{
+    ViewData["Title"] = "Rooms";
+    bool isAdmin = User.IsInRole("Administrator");
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Rooms</h2>
+    @if (isAdmin)
+    {
+        <a class="btn btn-primary" asp-action="Create">Add Room</a>
+    }
+</div>
+@if (Model.Any())
+{
+    <table class="table table-bordered bg-white">
+        <thead class="table-light"><tr><th>Room No.</th><th>Type</th><th>Capacity</th><th>Rate per Night</th><th>Status</th>@if (isAdmin) { <th style="width:150px">Actions</th> }</tr></thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.RoomNumber</td>
+                <td>@r.RoomType?.Name</td>
+                <td>@r.RoomType?.Capacity</td>
+                <td>PHP @(r.RoomType?.RatePerNight.ToString("N2"))</td>
+                <td><partial name="_StatusBadge" model="r.Status" /></td>
+                @if (isAdmin)
+                {
+                    <td>
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@r.RoomId">Edit</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@r.RoomId">Delete</a>
+                    </td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+else
+{
+    <partial name="_EmptyState" model="@("No rooms yet.")" />
+}

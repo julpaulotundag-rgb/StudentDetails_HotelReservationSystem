@@ -1,0 +1,96 @@
+@model List<StudentDetails_HotelReservationSystem.Models.Room>
+@{
+    ViewData["Title"] = "Client";
+    bool searched = ViewBag.Searched == true;
+    int nights = searched ? (int)ViewBag.Nights : 0;
+    var roomTypes = (List<StudentDetails_HotelReservationSystem.Models.RoomType>)ViewBag.RoomTypes;
+}
+<h2>Find a Room</h2>
+<h3 class="h5">Our rooms and rates</h3>
+<table class="table table-bordered bg-white mb-4">
+    <thead class="table-light">
+        <tr><th>Room type</th><th>Description</th><th>Capacity</th><th>Rate per night</th><th>Rooms free now</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var t in roomTypes)
+        {
+            int freeNow = t.Rooms.Count(r => r.Status == "Available");
+            <tr>
+                <td><strong>@t.Name</strong></td>
+                <td>@t.Description</td>
+                <td>@t.Capacity guest(s)</td>
+                <td>PHP @t.RatePerNight.ToString("N2")</td>
+                <td>
+                    @if (freeNow > 0)
+                    {
+                        <span class="badge text-bg-success">@freeNow of @t.Rooms.Count free</span>
+                    }
+                    else
+                    {
+
+                        <span class="badge text-bg-danger">Fully occupied</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<form method="get" asp-controller="Client" asp-action="Index" class="row g-3 mb-4">
+    <div class="col-md-3">
+        <label class="form-label" for="checkIn">Check-in</label>
+        <input type="date" class="form-control" id="checkIn" name="checkIn" value="@ViewBag.CheckIn" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="checkOut">Check-out</label>
+        <input type="date" class="form-control" id="checkOut" name="checkOut" value="@ViewBag.CheckOut" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="guests">Guests</label>
+        <input type="number" min="1" max="20" class="form-control" id="guests" name="guests" value="@(ViewBag.Guests ?? 1)" />
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">Search</button>
+    </div>
+</form>
+
+@if (searched)
+{
+    @if (Model.Any())
+    {
+        <p class="text-muted">@Model.Count free room(s) for @nights night(s).</p>
+        <table class="table table-bordered bg-white">
+            <thead class="table-light">
+                <tr><th>Room</th><th>Type</th><th>Capacity</th><th>Rate per night</th><th>Estimated total</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model)
+            {
+                decimal rate = r.RoomType!.RatePerNight;
+                decimal total = rate * nights;
+                <tr>
+                    <td>@r.RoomNumber</td>
+                    <td>@r.RoomType.Name</td>
+                    <td>@r.RoomType.Capacity</td>
+                    <td>PHP @rate.ToString("N2")</td>
+                    <td>PHP @total.ToString("N2")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <p class="small text-muted">To book a room, please go to the hotel front desk.</p>
+    }
+    else
+    {
+        <div class="alert alert-info">No free rooms for those dates and number of guests. Please try other dates.</div>
+    }
+}
+
+<div class="mt-4">
+    <a class="btn btn-outline-secondary" asp-controller="Account" asp-action="Login">&larr; Back</a>
+</div>

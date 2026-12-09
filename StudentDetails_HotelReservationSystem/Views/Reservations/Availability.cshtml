@@ -1,0 +1,55 @@
+@model List<Room>
+@{
+    ViewData["Title"] = "Check Availability";
+    string checkIn = ViewBag.CheckIn;
+    string checkOut = ViewBag.CheckOut;
+    int nights = ViewBag.Searched == true ? (int)ViewBag.Nights : 0;
+}
+<h2>Check Availability</h2>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-4 col-md-3">
+        <label class="form-label" for="checkIn">Check-in date</label>
+        <input type="date" id="checkIn" name="checkIn" value="@checkIn" class="form-control" required />
+    </div>
+    <div class="col-sm-4 col-md-3">
+        <label class="form-label" for="checkOut">Check-out date</label>
+        <input type="date" id="checkOut" name="checkOut" value="@checkOut" class="form-control" required />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Check Availability</button>
+    </div>
+</form>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+@if (ViewBag.Searched == true)
+{
+    <p>@Model.Count room(s) available for @nights night(s).</p>
+    @if (Model.Any())
+    {
+        <table class="table table-bordered bg-white">
+            <thead class="table-light"><tr><th>Room No.</th><th>Type</th><th>Capacity</th><th>Rate per Night</th><th>Estimated Total</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.RoomNumber</td>
+                    <td>@r.RoomType?.Name</td>
+                    <td>@r.RoomType?.Capacity</td>
+                    <td>PHP @(r.RoomType?.RatePerNight.ToString("N2"))</td>
+                    <td>PHP @((r.RoomType?.RatePerNight * nights)?.ToString("N2"))</td>
+                    <td><a class="btn btn-sm btn-primary" asp-action="Create" asp-route-roomId="@r.RoomId" asp-route-checkIn="@checkIn" asp-route-checkOut="@checkOut">Reserve</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <partial name="_EmptyState" model="@("No rooms are free for these dates.")" />
+    }
+}

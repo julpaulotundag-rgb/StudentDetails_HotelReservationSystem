@@ -1,0 +1,125 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Home";
+
+    int total = Model.TotalRooms;
+    int occPct = total == 0 ? 0 : (int)Math.Round(Model.OccupiedRooms * 100.0 / total);
+    int availPct = total == 0 ? 0 : (int)Math.Round(Model.AvailableRooms * 100.0 / total);
+    int mainPct = total == 0 ? 0 : (int)Math.Round(Model.MaintenanceRooms * 100.0 / total);
+
+    // Occupied: empty = green, getting full = yellow, almost full = red.
+    string occColor = occPct >= 80 ? "danger" : occPct >= 50 ? "warning" : "success";
+    // Available: plenty = green, few left = yellow, almost none = red.
+    string availColor = availPct <= 20 ? "danger" : availPct <= 50 ? "warning" : "success";
+
+    var tiles = new List<(string Title, string Text, string Controller, string Action)>
+    {
+        ("Guests", "Add, search and edit guests", "Guests", "Index"),
+        ("Reservations", "Create and manage bookings", "Reservations", "Index"),
+        ("Availability", "Check free rooms by date", "Reservations", "Availability"),
+        ("Check-in/out", "Today's arrivals and departures", "Reservations", "Today"),
+        ("Billing", "Payments and balances", "Billing", "Index"),
+        ("Rooms", "Room list and status", "Rooms", "Index"),
+        ("Room Types", "Types, capacity and rates", "RoomTypes", "Index")
+    };
+    if (User.IsInRole("Administrator"))
+    {
+        tiles.Add(("Users", "Staff accounts", "Users", "Index"));
+        tiles.Add(("Reports", "Income and reservation reports", "Reports", "Index"));
+    }
+    tiles.Add(("About", "About the system", "Home", "About"));
+    tiles.Add(("Contacts", "Hotel and team contacts", "Home", "Contact"));
+}
+
+<h2>Home</h2>
+<p class="text-muted">Welcome, @(User.FindFirst("FullName")?.Value)</p>
+
+<div class="row g-3 mb-4">
+    @foreach (var t in tiles)
+    {
+        <div class="col-6 col-md-4 col-lg-3">
+            <a class="tile" asp-controller="@t.Controller" asp-action="@t.Action">
+                <div class="tile-title">@t.Title</div>
+                <div class="tile-text">@t.Text</div>
+            </a>
+        </div>
+    }
+</div>
+
+<h3 class="h5">Room status</h3>
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card"><div class="card-body">
+            <div class="text-muted small">Total rooms</div>
+            <div class="card-number">@Model.TotalRooms</div>
+        </div></div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card"><div class="card-body">
+            <div class="text-muted small">Occupied (@occPct%)</div>
+            <div class="card-number text-@occColor">@Model.OccupiedRooms <span class="small text-muted">of @total</span></div>
+            <div class="progress" role="progressbar" aria-valuenow="@occPct" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar bg-@occColor" style="width: @(occPct)%"></div>
+            </div>
+        </div></div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card"><div class="card-body">
+            <div class="text-muted small">Available (@availPct%)</div>
+            <div class="card-number text-@availColor">@Model.AvailableRooms <span class="small text-muted">of @total</span></div>
+            <div class="progress" role="progressbar" aria-valuenow="@availPct" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar bg-@availColor" style="width: @(availPct)%"></div>
+            </div>
+        </div></div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card"><div class="card-body">
+            <div class="text-muted small">Maintenance (@mainPct%)</div>
+            <div class="card-number text-secondary">@Model.MaintenanceRooms <span class="small text-muted">of @total</span></div>
+            <div class="progress" role="progressbar" aria-valuenow="@mainPct" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar bg-secondary" style="width: @(mainPct)%"></div>
+            </div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h3 class="h5">Arrivals today</h3>
+        @if (Model.Arrivals.Any())
+        {
+            <table class="table table-sm table-bordered bg-white">
+                <thead class="table-light"><tr><th>Room</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Arrivals)
+                {
+                    <tr>
+                        <td>Room @r.Room?.RoomNumber</td>
+                        <td><a asp-controller="Reservations" asp-action="Details" asp-route-id="@r.ReservationId">Open</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+        else { <partial name="_EmptyState" model="@("No arrivals today.")" /> }
+    </div>
+    <div class="col-lg-6">
+        <h3 class="h5">Departures today</h3>
+        @if (Model.Departures.Any())
+        {
+            <table class="table table-sm table-bordered bg-white">
+                <thead class="table-light"><tr><th>Room</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Departures)
+                {
+                    <tr>
+                        <td>Room @r.Room?.RoomNumber</td>
+                        <td><a asp-controller="Reservations" asp-action="Details" asp-route-id="@r.ReservationId">Open</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+        else { <partial name="_EmptyState" model="@("No departures today.")" /> }
+    </div>
+</div>

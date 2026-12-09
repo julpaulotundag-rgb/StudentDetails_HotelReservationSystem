@@ -1,0 +1,49 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model IEnumerable<Reservation>
+@{
+    ViewData["Title"] = "Reservations";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Reservations</h2>
+    <a class="btn btn-primary" asp-action="Create">New Reservation</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-6 col-md-3">
+        <select name="status" class="form-select" asp-items="@((SelectList)ViewBag.Statuses)">
+            <option value="">All statuses</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filter</button>
+    </div>
+</form>
+
+@if (Model.Any())
+{
+    <table class="table table-bordered table-hover bg-white">
+        <thead class="table-light">
+            <tr><th>#</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Status</th><th>Total</th><th>Payment</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.ReservationId</td>
+                <td>@r.Guest?.FullName</td>
+                <td>@r.Room?.RoomNumber</td>
+                <td>@r.CheckInDate.ToString("MMM dd, yyyy")</td>
+                <td>@r.CheckOutDate.ToString("MMM dd, yyyy")</td>
+                <td><partial name="_StatusBadge" model="r.Status" /></td>
+                <td>PHP @r.TotalCost.ToString("N2")</td>
+                <td><partial name="_StatusBadge" model="r.PaymentStatus" /></td>
+                <td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@r.ReservationId">Details</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+else
+{
+    <partial name="_EmptyState" model="@("No reservations found.")" />
+}

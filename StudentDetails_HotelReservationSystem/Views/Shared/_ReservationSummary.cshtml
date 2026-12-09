@@ -1,0 +1,44 @@
+@* Summary of one reservation (Partial View used by Details, Cancel, and Check-out) *@
+@model Reservation
+@{
+    decimal paid = Model.Payments.Sum(p => p.Amount);
+    decimal balance = StudentDetails_HotelReservationSystem.Services.BillingService.CalculateBalance(Model.TotalCost, paid);
+    int nights = StudentDetails_HotelReservationSystem.Services.BillingService.CountNights(Model.CheckInDate, Model.CheckOutDate);
+}
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+            <h3 class="h6 text-muted">Stay</h3>
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Reservation</dt><dd class="col-sm-7">#@Model.ReservationId <partial name="_StatusBadge" model="Model.Status" /></dd>
+                <dt class="col-sm-5">Guest</dt><dd class="col-sm-7"><a asp-controller="Guests" asp-action="Details" asp-route-id="@Model.GuestId">@Model.Guest?.FullName</a></dd>
+                <dt class="col-sm-5">Room</dt><dd class="col-sm-7">@Model.Room?.RoomNumber (@Model.Room?.RoomType?.Name)</dd>
+                <dt class="col-sm-5">Check-in</dt><dd class="col-sm-7">@Model.CheckInDate.ToString("MMM dd, yyyy")</dd>
+                <dt class="col-sm-5">Check-out</dt><dd class="col-sm-7">@Model.CheckOutDate.ToString("MMM dd, yyyy")</dd>
+                <dt class="col-sm-5">Guests</dt><dd class="col-sm-7">@Model.NumberOfGuests</dd>
+                <dt class="col-sm-5">Special requests</dt><dd class="col-sm-7">@(string.IsNullOrWhiteSpace(Model.SpecialRequests) ? "-" : Model.SpecialRequests)</dd>
+                @if (Model.ActualCheckIn.HasValue)
+                {
+                    <dt class="col-sm-5">Actual check-in</dt><dd class="col-sm-7">@Model.ActualCheckIn.Value.ToString("MMM dd, yyyy h:mm tt")</dd>
+                }
+                @if (Model.ActualCheckOut.HasValue)
+                {
+                    <dt class="col-sm-5">Actual check-out</dt><dd class="col-sm-7">@Model.ActualCheckOut.Value.ToString("MMM dd, yyyy h:mm tt")</dd>
+                }
+            </dl>
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+            <h3 class="h6 text-muted">Bill</h3>
+            <dl class="row mb-0">
+                <dt class="col-sm-6">Rate per night</dt><dd class="col-sm-6">PHP @(Model.Room?.RoomType?.RatePerNight.ToString("N2"))</dd>
+                <dt class="col-sm-6">Nights</dt><dd class="col-sm-6">@nights</dd>
+                <dt class="col-sm-6">Total cost</dt><dd class="col-sm-6"><strong>PHP @Model.TotalCost.ToString("N2")</strong></dd>
+                <dt class="col-sm-6">Amount paid</dt><dd class="col-sm-6">PHP @paid.ToString("N2")</dd>
+                <dt class="col-sm-6">Balance</dt><dd class="col-sm-6">PHP @balance.ToString("N2")</dd>
+                <dt class="col-sm-6">Payment status</dt><dd class="col-sm-6"><partial name="_StatusBadge" model="Model.PaymentStatus" /></dd>
+            </dl>
+        </div></div>
+    </div>
+</div>

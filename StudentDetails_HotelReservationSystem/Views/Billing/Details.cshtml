@@ -1,0 +1,74 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model BillingViewModel
+@{
+    ViewData["Title"] = "Billing";
+    var res = Model.Reservation!;
+    bool canPay = res.Status != ReservationStatuses.Cancelled && Model.Balance > 0;
+}
+<h2>Billing - Reservation #@res.ReservationId</h2>
+<partial name="_ReservationSummary" model="res" />
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-7">
+        <h3 class="h5">Payment history</h3>
+        @if (Model.Payments.Any())
+        {
+            <table class="table table-bordered bg-white">
+                <thead class="table-light"><tr><th>Date</th><th>Method</th><th class="text-end">Amount</th></tr></thead>
+                <tbody>
+                @foreach (var p in Model.Payments)
+                {
+                    <tr>
+                        <td>@p.PaymentDate.ToString("MMM dd, yyyy")</td>
+                        <td>@p.Method</td>
+                        <td class="text-end">PHP @p.Amount.ToString("N2")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+        else { <partial name="_EmptyState" model="@("No payments recorded yet.")" /> }
+    </div>
+
+    <div class="col-lg-5">
+        <h3 class="h5">Record a payment</h3>
+        @if (canPay)
+        {
+            <div class="card"><div class="card-body">
+                <form asp-action="AddPayment" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    <input type="hidden" asp-for="ReservationId" />
+                    <div class="mb-3">
+                        <label asp-for="Amount" class="form-label"></label>
+                        <input asp-for="Amount" class="form-control" />
+                        <span asp-validation-for="Amount" class="text-danger"></span>
+                        <div class="form-text">Balance: PHP @Model.Balance.ToString("N2")</div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="PaymentDate" class="form-label"></label>
+                        <input asp-for="PaymentDate" class="form-control" />
+                        <span asp-validation-for="PaymentDate" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Method" class="form-label"></label>
+                        <select asp-for="Method" class="form-select" asp-items="@(new SelectList(PaymentMethods.All))"></select>
+                        <span asp-validation-for="Method" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Payment</button>
+                </form>
+            </div></div>
+        }
+        else if (res.Status == ReservationStatuses.Cancelled)
+        {
+            <div class="alert alert-secondary">This reservation is cancelled. No payments can be recorded.</div>
+        }
+        else
+        {
+            <div class="alert alert-success">The reservation is fully paid.</div>
+        }
+        <a class="btn btn-link mt-2" asp-controller="Reservations" asp-action="Details" asp-route-id="@res.ReservationId">Back to reservation</a>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

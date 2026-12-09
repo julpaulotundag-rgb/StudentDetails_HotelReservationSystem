@@ -1,0 +1,22 @@
+@model IEnumerable<StudentDetails_HotelReservationSystem.Models.User>
+@{
+    ViewData["Title"] = "Users";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">User Accounts</h2>
+    <a class="btn btn-primary" asp-action="Create">Add User</a>
+</div>
+<table class="table table-bordered bg-white">
+    <thead class="table-light"><tr><th>Username</th><th>Full Name</th><th>Role</th><th style="width:100px">Actions</th></tr></thead>
+    <tbody>
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.Username</td>
+            <td>@u.FullName</td>
+            <td>@u.Role</td>
+            <td><a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@u.UserId">Delete</a></td>
+        </tr>
+    }
+    </tbody>
+</table>

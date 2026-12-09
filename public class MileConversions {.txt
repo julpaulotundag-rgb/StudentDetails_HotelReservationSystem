@@ -1,0 +1,22 @@
+public class MileConversions {
+    public static void main(String[] args) {
+        // Named constants
+        final int INCHES_IN_A_MILE = 63360;
+        final int FEET_IN_A_MILE = 5280;
+        final int YARDS_IN_A_MILE = 1760;
+        
+        // Variable for miles
+        double miles = 5; // Change this value as needed
+        
+        // Convert miles to inches, feet, and yards
+        double inches = miles * INCHES_IN_A_MILE;
+        double feet = miles * FEET_IN_A_MILE;
+        double yards = miles * YARDS_IN_A_MILE;
+        
+        // Display results
+        System.out.println(miles + " mile(s) is equal to:");
+        System.out.println(inches + " inches");
+        System.out.println(feet + " feet");
+        System.out.println(yards + " yards");
+    }
+}

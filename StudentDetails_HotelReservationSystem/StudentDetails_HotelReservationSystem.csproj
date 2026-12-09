@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>StudentDetails_HotelReservationSystem</RootNamespace>
+    <UserSecretsId>cdaaa8b7-560d-4411-9615-d229e922f65f</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Official MySQL provider for Entity Framework Core (works with EF Core 10) -->
+    <PackageReference Include="MySql.EntityFrameworkCore" Version="10.0.*" />
+  </ItemGroup>
+
+</Project>

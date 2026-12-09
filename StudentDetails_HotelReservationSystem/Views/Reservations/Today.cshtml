@@ -1,0 +1,55 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Check-in / Check-out";
+}
+<h2>Check-in and Check-out</h2>
+<p class="text-muted">Arrivals and departures for @DateTime.Today.ToString("dddd, MMM dd, yyyy").</p>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h3 class="h5">Arrivals today</h3>
+        @if (Model.Arrivals.Any())
+        {
+            <table class="table table-bordered bg-white">
+                <thead class="table-light"><tr><th>Guest</th><th>Room</th><th>Check-out</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Arrivals)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@r.ReservationId">@r.Guest?.FullName</a></td>
+                        <td>@r.Room?.RoomNumber</td>
+                        <td>@r.CheckOutDate.ToString("MMM dd")</td>
+                        <td>
+                            <form asp-action="CheckIn" asp-route-id="@r.ReservationId" asp-route-returnTo="today" method="post">
+                                <button type="submit" class="btn btn-sm btn-success">Check-in</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+        else { <partial name="_EmptyState" model="@("No arrivals today.")" /> }
+    </div>
+    <div class="col-lg-6">
+        <h3 class="h5">Departures today</h3>
+        @if (Model.Departures.Any())
+        {
+            <table class="table table-bordered bg-white">
+                <thead class="table-light"><tr><th>Guest</th><th>Room</th><th>Check-out</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Departures)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@r.ReservationId">@r.Guest?.FullName</a></td>
+                        <td>@r.Room?.RoomNumber</td>
+                        <td>@r.CheckOutDate.ToString("MMM dd")</td>
+                        <td><a class="btn btn-sm btn-warning" asp-action="CheckOut" asp-route-id="@r.ReservationId">Check-out</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+        else { <partial name="_EmptyState" model="@("No departures today.")" /> }
+    </div>
+</div>

@@ -1,0 +1,30 @@
+@model Guest
+@{
+    ViewData["Title"] = "Delete Guest";
+    int reservationCount = ViewBag.ReservationCount;
+    int paymentCount = ViewBag.PaymentCount;
+}
+<h2>Delete Guest</h2>
+@if (reservationCount > 0)
+{
+    <div class="alert alert-danger">
+        This guest has <strong>@reservationCount reservation(s)</strong> and <strong>@paymentCount payment(s)</strong>.
+        They will be deleted too, and the income in the Reports page will go down. This cannot be undone.
+    </div>
+}
+else
+{
+    <div class="alert alert-danger">Are you sure you want to delete this guest?</div>
+}
+<dl class="row" style="max-width:600px">
+    <dt class="col-sm-4">Name</dt>
+    <dd class="col-sm-8">@Model.FullName</dd>
+    <dt class="col-sm-4">Contact Number</dt>
+    <dd class="col-sm-8">@Model.ContactNumber</dd>
+    <dt class="col-sm-4">Email</dt>
+    <dd class="col-sm-8">@Model.Email</dd>
+</dl>
+<form asp-action="Delete" asp-route-id="@Model.GuestId" method="post">
+    <button type="submit" class="btn btn-danger">Yes, delete</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+</form>
